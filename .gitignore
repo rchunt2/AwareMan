@@ -15,3 +15,6 @@ dist/images/ADS December Sales Training-01703903Advisa_BJ_s Session_V1-0014.mov
 dist/images/ADS December Sales Training-01704694Advisa_BJ_s Session_V1-0017.mov
 dist/images/ADS December Sales Training-03404824Advisa_BJ_s Session_V1-0011.mov
 dist/images/ADS December Sales Training-03406484Advisa_BJ_s Session_V1-0015.mov
+node_modules/
+.env
+.env.local

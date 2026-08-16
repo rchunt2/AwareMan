@@ -1,63 +1,32 @@
+import React from 'react'
 
-import React from 'react';
-import { TALK_TOPICS } from '../constants';
+const formats = [
+  { title: 'Keynote', length: '45–75 minutes', body: 'A focused message that gives your audience a memorable framework, shared language, and a clear next action.' },
+  { title: 'Talk or Breakout', length: '60–90 minutes', body: 'An interactive conference, retreat, or team session tailored to the leadership challenge your people are facing.' },
+  { title: 'Half-Day Session', length: '3–4 hours', body: 'Facilitated work that moves a leadership team from insight to alignment and practical commitments.' },
+  { title: 'Full-Day Leadership Lab', length: '6–8 hours', body: 'A deeper culture and leadership engagement built to uncover friction, activate the mission, and drive results.' },
+]
 
-const Speaking: React.FC = () => {
-  return (
-    <section id="speaking" className="py-32 bg-white overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid lg:grid-cols-2 gap-20 items-center">
-          <div className="relative">
-            <h2 className="text-brandBlue text-sm font-bold uppercase tracking-[0.3em] mb-4">Engagements</h2>
-            <h3 className="text-4xl md:text-6xl font-bold text-arsenal mb-10 font-serif leading-tight">
-              Conversations that <br /><span className="italic text-exodus underline underline-offset-8">Change You</span>
-            </h3>
-            <p className="text-xl text-slate-600 mb-10 leading-relaxed font-light">
-              BJ brings the enthusiasm of the athlete’s arena, the depth of a seasoned leadership consultant, and the deep peace of a life lived by the Catholic cardinal virtues.
-            </p>
-            
-            <div className="relative mb-12 lg:mb-0">
-               <img 
-                src="images/ADS_December_Sales_Training_BJ_Advisa6.jpg" 
-                alt="BJ Speaking on Stage" 
-                className="rounded-2xl shadow-2xl w-full aspect-video object-cover"
-              />
-              <div className="absolute -bottom-4 -right-4 bg-exodus w-24 h-24 rounded-2xl -z-10"></div>
-            </div>
-
-            <div className="space-y-8 mt-12">
-              <div className="flex gap-6">
-                <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center text-brandBlue flex-shrink-0">
-                  <i className="fas fa-quote-left text-sm"></i>
-                </div>
-                <div>
-                  <h4 className="font-bold text-arsenal text-lg">Keynotes & Retreats</h4>
-                  <p className="text-slate-500 font-light">Deep-dive sessions for corporate teams and faith-based organizations.</p>
-                </div>
-              </div>
-              <div className="flex gap-6">
-                <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center text-brandBlue flex-shrink-0">
-                  <i className="fas fa-users text-sm"></i>
-                </div>
-                <div>
-                  <h4 className="font-bold text-arsenal text-lg">Consulting & Formation</h4>
-                  <p className="text-slate-500 font-light">Long-term development strategies using the ADVISA framework and spiritual discipline.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="grid gap-6">
-            {TALK_TOPICS.map((topic, i) => (
-              <div key={i} className="p-10 border-l-[6px] border-slate-100 hover:border-brandBlue bg-slate-50 hover:shadow-xl hover:-translate-y-1 transition-all rounded-r-3xl">
-                <h3 className="text-2xl font-bold text-arsenal mb-4 font-serif">{topic.title}</h3>
-                <p className="text-slate-600 font-light leading-relaxed">{topic.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+const Speaking: React.FC = () => (
+  <section id="speaking" className="py-28 bg-arsenal text-white">
+    <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-3xl mb-14">
+        <p className="text-brandBlue text-sm font-bold uppercase tracking-[0.35em] mb-5">Engagement formats</p>
+        <h2 className="text-4xl md:text-6xl font-serif font-bold mb-6">Choose the depth your moment requires.</h2>
+        <p className="text-xl text-slate-300 font-light leading-relaxed">Every engagement is shaped around the audience, the outcome, and what needs to happen after the room clears.</p>
       </div>
-    </section>
-  );
-};
+      <div className="grid md:grid-cols-2 gap-6">
+        {formats.map((format) => (
+          <article key={format.title} className="p-8 md:p-10 rounded-2xl border border-white/10 bg-white/[0.04]">
+            <p className="text-brandBlue text-xs font-bold uppercase tracking-[0.25em] mb-3">{format.length}</p>
+            <h3 className="text-3xl font-serif font-bold mb-4">{format.title}</h3>
+            <p className="text-slate-300 leading-relaxed">{format.body}</p>
+          </article>
+        ))}
+      </div>
+      <a href="#contact" className="inline-flex mt-10 bg-exodus hover:bg-white hover:text-arsenal text-white px-8 py-4 rounded-full font-bold transition-all">Find the Right Format</a>
+    </div>
+  </section>
+)
 
-export default Speaking;
+export default Speaking

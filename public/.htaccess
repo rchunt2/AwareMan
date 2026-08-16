@@ -1,0 +1,7 @@
+Options -MultiViews
+RewriteEngine On
+
+# Serve existing files and folders normally, and send application routes to Vite.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]

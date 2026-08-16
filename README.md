@@ -1,20 +1,64 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# BJ McKay Integrated Leadership
 
-# Run and deploy your AI Studio app
+Public website for BJ McKay's integrated leadership work, including leadership messaging, an updateable Sanity blog, media, speaking information, and contact.
 
-This contains everything you need to run your app locally.
+## Tech Stack
 
-View your app in AI Studio: https://ai.studio/apps/e89d411d-46f6-4fd6-9573-239fa505574c
+- Vite
+- React
+- TypeScript
+- Tailwind CSS
+- Sanity Content Lake
+- Portable Text
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
-
+**Prerequisite:** Node.js
 
 1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+
+   ```bash
+   npm install
+   ```
+
+2. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+   The Vite server is configured for port `3000`.
+
+## Project Commands
+
+- `npm run dev` - Start the local development server.
+- `npm run start` - Start the local development server.
+- `npm run build` - Build production files.
+- `npm run lint` - Run the TypeScript type check.
+
+## Project Structure
+
+- `App.tsx` - Main app composition and page section order.
+- `components/` - Site sections and the blog archive/article views.
+- `sanity/` - Sanity client, image helper, and GROQ queries.
+- `public/` - Static public assets and the GoDaddy route fallback.
+- `dist/` - Production build output.
+- `.env.example` - Example local environment configuration.
+
+## Content Editing
+
+- Editors publish posts and YouTube links at `https://aware-man.sanity.studio`.
+- The landing page displays the three newest posts.
+- `/blog` lists every published post and `/blog/{slug}` displays an article.
+- `VITE_SANITY_PROJECT_ID` and `VITE_SANITY_DATASET` are public identifiers, not secrets.
+
+## Maintenance Notes
+
+- Preserve the professional, practical, leadership-focused voice.
+- Keep contact and speaking information easy to find on mobile.
+- Run TypeGen from the sibling `studio-aware-man` project after changing schemas or GROQ queries.
+- Review social links before publishing, especially any placeholder `#` links.
+
+## Deployment Notes
+
+The production site is deployed to GoDaddy cPanel. Upload the contents of `dist/`, including `.htaccess`.

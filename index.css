@@ -18,7 +18,7 @@ h1, h2, h3, .font-serif {
 }
 
 .hero-gradient {
-  background: linear-gradient(to right, rgba(10, 15, 29, 0.95), rgba(10, 15, 29, 0.6)), url('https://storage.googleapis.com/bjleadership/DSC03528.jpg');
+  background: linear-gradient(to right, rgba(10, 15, 29, 0.95), rgba(10, 15, 29, 0.6)), url('/images/DSC03528.jpg');
   background-size: cover;
   background-position: center;
 }

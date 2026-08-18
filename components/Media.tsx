@@ -27,7 +27,7 @@ const Media: React.FC = () => {
     <section className="py-24 bg-slate-900 border-y border-white/5 relative overflow-hidden">
       {/* Background Image Overlay */}
       <div className="absolute inset-0 z-0 opacity-10">
-        <img src="images/BJ_cool_podcast_headshot.jpg" alt="BJ on Podcast" className="w-full h-full object-cover grayscale" />
+        <img src="/images/BJ%20cool%20podcast%20headshot.jpg" alt="BJ speaking on a podcast" className="w-full h-full object-cover grayscale" />
         <div className="absolute inset-0 bg-gradient-to-b from-slate-900 via-transparent to-slate-900"></div>
       </div>
 

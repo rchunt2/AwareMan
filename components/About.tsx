@@ -5,7 +5,7 @@ const About: React.FC = () => (
     <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-[0.8fr_1.2fr] gap-16 items-start">
       <div className="lg:sticky lg:top-28">
         <div className="rounded-3xl overflow-hidden shadow-2xl">
-          <img src="/images/BJ_headshot.jpg" alt="BJ McKay, leadership consultant, speaker, and facilitator" className="w-full aspect-[4/5] object-cover" />
+          <img src="/images/BJ%20headshot.jpg" alt="BJ McKay, leadership consultant, speaker, and facilitator" className="w-full aspect-[4/5] object-cover" />
         </div>
         <p className="mt-6 text-brandBlue text-sm font-bold uppercase tracking-[0.3em]">Catholic husband, father, and leader</p>
       </div>

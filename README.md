@@ -62,3 +62,9 @@ Public website for BJ McKay's integrated leadership work, including leadership m
 ## Deployment Notes
 
 The production site is deployed to GoDaddy cPanel. Upload the contents of `dist/`, including `.htaccess`.
+
+### Claude inventory insights
+
+The inventory calls `/api/discernment.php`, which is copied into `dist/api/` during the Vite build. The endpoint keeps the Anthropic key server-side, validates the six-domain payload, rate-limits sessions, and requests schema-constrained JSON from Claude.
+
+Copy `deployment/claude-config.example.php` to `~/claude-config.php` in the GoDaddy account (one level outside `public_html` for a primary domain), insert the real API key, and keep permissions restricted. Never put the key in a `VITE_` variable or anywhere inside `public_html`.

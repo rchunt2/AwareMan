@@ -1,4 +1,5 @@
 import React from 'react'
+import InventoryCallout from './InventoryCallout'
 
 const Hero: React.FC = () => (
   <section className="relative min-h-screen flex items-center hero-gradient text-white overflow-hidden">
@@ -13,14 +14,12 @@ const Hero: React.FC = () => (
         <p className="text-lg md:text-2xl text-slate-300 mb-10 leading-relaxed max-w-3xl font-light">
           BJ McKay speaks, coaches, and facilitates leadership teams to turn awareness into aligned action—and lasting results.
         </p>
-        <div className="flex flex-col sm:flex-row gap-5">
-          <a href="#work-with-bj" className="bg-exodus hover:bg-[#d14d24] text-white px-10 py-4 rounded-full font-bold text-center transition-all shadow-lg shadow-exodus/20">
+        <div>
+          <a href="#work-with-bj" className="inline-flex bg-exodus hover:bg-[#d14d24] text-white px-10 py-4 rounded-full font-bold text-center transition-all shadow-lg shadow-exodus/20">
             See How BJ Can Help
           </a>
-          <a href="#contact" className="bg-white/5 hover:bg-white/10 text-white px-10 py-4 rounded-full font-bold text-center backdrop-blur-md border border-white/20 transition-all">
-            Request an Engagement
-          </a>
         </div>
+        <InventoryCallout />
       </div>
     </div>
     <div className="absolute top-1/2 left-0 w-96 h-96 bg-brandBlue/10 blur-[120px] rounded-full -translate-y-1/2 -translate-x-1/2 pointer-events-none" />

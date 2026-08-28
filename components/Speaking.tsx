@@ -24,7 +24,7 @@ const Speaking: React.FC = () => (
           </article>
         ))}
       </div>
-      <a href="#contact" className="inline-flex mt-10 bg-exodus hover:bg-white hover:text-arsenal text-white px-8 py-4 rounded-full font-bold transition-all">Find the Right Format</a>
+      <a href="#inventory" className="inline-flex mt-10 bg-exodus hover:bg-white hover:text-arsenal text-white px-8 py-4 rounded-full font-bold transition-all">Find the Right Format</a>
     </div>
   </section>
 )

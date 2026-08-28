@@ -17,7 +17,7 @@ const Process: React.FC = () => {
           <h2 className="text-4xl md:text-6xl text-arsenal font-bold mb-7 font-serif">Activate the ethos—not just the event.</h2>
           <p className="text-xl text-slate-600 font-light leading-relaxed mb-6">A speaker, event, or talk alone rarely creates lasting change. The real work is helping a leadership team recognize what drives its behavior, align around the mission, and activate the culture required to produce results.</p>
           <p className="text-slate-600 leading-relaxed mb-9">BJ creates moments that become a shared language for leaders and teams—then turns that awareness into practical commitments people can carry back into their ministries and daily work.</p>
-          <a href="#contact" className="inline-flex bg-exodus hover:bg-arsenal text-white px-8 py-4 rounded-full font-bold transition-all">Talk Through Your Leadership Need</a>
+          <a href="#inventory" className="inline-flex bg-exodus hover:bg-arsenal text-white px-8 py-4 rounded-full font-bold transition-all">Talk Through Your Leadership Need</a>
         </div>
         <div className="relative rounded-3xl overflow-hidden shadow-2xl bg-arsenal aspect-video">
           {youtubeEmbedUrl ? (

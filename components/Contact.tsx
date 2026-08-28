@@ -1,183 +1,106 @@
-import React, { useState } from 'react'
-import { useForm, ValidationError } from '@formspree/react'
+import React, {useMemo, useRef, useState} from 'react'
+import {useForm, ValidationError} from '@formspree/react'
 
-const domains = [
-  {
-    title: 'Possessions and Comfort',
-    description: 'What you actually hold onto, not what you say you hold loosely.',
-    prompts: [
-      'Your house burns down tonight and everything in it is gone, but your family is safe. Twenty-four hours later, what is actually running through your mind?',
-      'You are asked to give away the one possession you would miss the most. What is your honest internal reaction in the first five seconds?',
-      'A financial setback cuts your income by a third for the next year, with no clear end date. What changes first: your trust or your spending?',
-      'Name something you own that you would genuinely struggle to give away if someone in real need asked you for it.',
-    ],
-    check: 'I rate my attachment to comfort as low. Name the last time you freely chose discomfort—fasting, cold, an inconvenience, or a hard conversation—when an easy way out was available.',
-  },
-  {
-    title: 'Reputation and Approval',
-    description: 'What you protect when no one is watching, and what you protect when they are.',
-    prompts: [
-      'You make a decision you believe is right, and it costs you the respect of people whose opinion matters to you. Do you hold the line?',
-      'Someone publicly credits your work to another person by mistake. What is your first internal reaction, before you decide how to act?',
-      'You could take a quieter, more faithful path or a more visible, more admired one. Both are morally fine. Which pulls at you harder?',
-      'Recall the last time you changed what you said or did specifically because of how it would look to someone whose opinion you value.',
-    ],
-    check: 'I do not care what people think of me. Describe your honest reaction the last time you were corrected or criticized in front of others.',
-  },
-  {
-    title: 'Control and Outcomes',
-    description: 'What happens in you when the plan is no longer yours to run.',
-    prompts: [
-      "A plan you built carefully collapses because of someone else's failure. Is your first internal move toward blame, taking back control, or surrender?",
-      'You receive news of a serious, uncertain diagnosis for someone you love. In the first hour, does your mind move toward fixing it or toward God?',
-      'You are told to step back from a project you built and hand it to someone less capable. What is your honest reaction?',
-      'Name one area of your life in which you cannot tolerate someone else doing worse than you would.',
-    ],
-    check: "I trust God's plan over my own. Name one real decision from the last month where you actually let go of the outcome, not just said you did.",
-  },
-  {
-    title: 'Time and Attention',
-    description: 'This domain is measured by fact more than by scenario. Answer plainly.',
-    prompts: [
-      'What got your first hour of attention this morning, before anything else competed for it?',
-      'Where did your money go last month, ranked from largest to smallest category?',
-      'What did your last hour of free time this week actually go toward?',
-      'Compare those answers to what you would say your top priority is. Do they match?',
-    ],
-    check: 'Christ is the center of my life. Hold that claim next to your honest answers above without softening either one.',
-  },
-  {
-    title: 'Response to Loss and Correction',
-    description: 'Detachment is proven by what happens when something is taken, not by what is said in comfort.',
-    prompts: [
-      'Someone you trust tells you a hard, accurate truth about a flaw you did not see. What happens in your body and mind in the first ten seconds?',
-      'You lose something you worked years to build, through no fault of your own. What is your prayer that night, if you pray at all?',
-      'A younger man in your life surpasses you at something you take pride in. What is your first honest feeling?',
-      'Name the last correction you received and actually thanked the person for, not just tolerated.',
-    ],
-    check: 'I am humble and teachable. Could you answer the item above without straining to invent an example?',
-  },
-  {
-    title: 'Prayer as Relationship, Not Obligation',
-    description: 'Whether prayer is where you meet God, or a box you check.',
-    prompts: [
-      'If prayer disappeared from your life for a week with zero consequence from anyone watching, would you still do it?',
-      'You are exhausted and behind on everything. Prayer is the first thing to get cut. In that moment, do you feel relief or loss?',
-      'Describe the last time prayer felt hard, boring, or dry. What did you do?',
-      'Describe your most recent prayer—not the fact that you prayed, but what was actually said or felt in it.',
-    ],
-    check: "My faith is the center of my life. Compare that claim to whether this week's prayer was genuine relationship or a checkbox.",
-  },
+const legacyDomains = [
+  {title:'Possessions and Comfort',sub:'What you actually hold onto, not what you say you hold loosely.',statements:['If I lost every possession I own tomorrow and only my family was safe, my peace would stay intact within a day.','If someone in genuine need asked me for the possession I value most, I would give it without hesitation or negotiation.','If my income were cut by a third for the next year with no end in sight, my trust in God would not shrink to match it.'],recall:'Name something you own that you would genuinely struggle to give away if someone in real need asked you for it.',action:"Give away one item you would hesitate to part with this week, without telling anyone."},
+  {title:'Reputation and Approval',sub:'What you protect when no one is watching, and what you protect when they are.',statements:['When a right decision costs me the respect of people I care about, I hold the line without needing to explain myself.','When someone else is wrongly credited for my work, it does not disturb my peace.','Between a quieter, more faithful path and a more visible, more admired one, the quieter path genuinely does not cost me anything.'],recall:'Recall the last time you changed what you said or did specifically because of how it would look to someone whose opinion you value.',action:'Choose one faithful action this week that no one else will see or praise.'},
+  {title:'Control and Outcomes',sub:'What happens in you when the plan is no longer yours to run.',statements:["When a plan I built carefully collapses because of someone else's failure, my first move is toward surrender, not blame or control.",'When I receive frightening or uncertain news about someone I love, my mind goes to God before it goes to fixing the problem.','When I am told to step back from something I built and hand it to someone less capable, I can do it without resentment.'],recall:'Name one area of your life you cannot tolerate someone else doing worse than you would.',action:'Entrust one meaningful task to someone else this week and resist correcting how they complete it.'},
+  {title:'Time and Attention',sub:'Measured by fact more than by statement.',statements:['The first hour of my day consistently goes to God before it goes to anything else competing for my attention.',"If I ranked last month's spending by category, the pattern would clearly reflect Christ as my first priority.",'My free time this past week was spent in ways that build toward eternity, not just ways that relieve stress or pass time.'],recall:'Name what actually got your first hour today, where your money went last month ranked by amount, and what your last hour of free time went toward.',action:'Give the first fifteen minutes of three mornings this week to silent prayer before checking a screen.'},
+  {title:'Response to Loss and Correction',sub:'Detachment is proven by what happens when something is taken, not by what is said in comfort.',statements:['When someone I trust tells me a hard, accurate truth about a flaw I did not see, my first ten seconds are gratitude, not defensiveness.','If I lost something I worked years to build, through no fault of my own, my honest prayer that night would be surrender, not bargaining or despair.','When someone younger surpasses me at something I take pride in, my first honest feeling is genuine joy for them, not envy.'],recall:'Name the last correction you received and actually thanked the person for, not just tolerated.',action:'Ask one trusted person for a hard truth this week, listen without defending, and thank them.'},
+  {title:'Prayer as Relationship, Not Obligation',sub:'Whether prayer is where you meet God, or a box you check.',statements:['If prayer disappeared from my life for a week with no one noticing, I would still do it because I would miss the relationship, not the routine.','When I am exhausted and behind on everything, prayer is not the first thing I cut.','When prayer feels hard, boring, or dry, I stay in it rather than end it early or skip it.'],recall:'Describe your most recent prayer—not the fact that you prayed, but what was actually said or felt in it.',action:'Remain in prayer for ten minutes on one difficult day this week without measuring whether it feels productive.'},
 ]
 
-const Contact: React.FC = () => {
-  const [formState, handleFormSubmit] = useForm('mqpzdloz')
-  const [step, setStep] = useState(0)
-  const [scores, setScores] = useState<number[][]>(() => domains.map(() => [0, 0, 0, 0]))
-  const [gaps, setGaps] = useState<string[]>(() => domains.map(() => ''))
-  const [finished, setFinished] = useState(false)
-  const [shareResults, setShareResults] = useState(false)
-  const currentComplete = scores[step].every(Boolean) && gaps[step].trim().length > 0
-  const domainScores = scores.map((values) => values.reduce((sum, value) => sum + value, 0))
+const evidenceStatements = [
+  ['In the last 30 days, I gave away, lent, or sold something I valued without complaint or regret.','In the last 7 days, I chose the less comfortable option when an easier one was available to me.','In the last 30 days, an unexpected expense or financial loss did not change my mood or behavior for more than a day.'],
+  ["In the last 30 days, I said or did the right thing knowing it would cost me someone's approval, and I did it anyway.",'In the last 30 days, someone else got credit for something I did, and I let it go without correcting the record.','In the last 7 days, I made a choice that was less impressive or visible when a more admired option was available to me.'],
+  ['In the last 30 days, a plan I built failed because of someone else, and I did not try to regain control or assign blame.','In the last 30 days, I handed responsibility for something important to someone less capable than me without hovering or redoing their work.','In the last 7 days, I faced real uncertainty about an outcome I care about and did not lose sleep or peace over it.'],
+  ['This morning, God had my attention—prayer, scripture, or silence—before anything else did.','Looking honestly at last month’s spending, my top category reflects what I say matters most to me.','My actual free time this past week—not my intention for it—was spent in ways that build toward eternity.'],
+  ['In the last 30 days, someone corrected me and I thanked them for it in that same conversation.','In the last 30 days, I lost something I had worked hard for, and my response was surrender rather than bargaining or despair.','In the last 30 days, someone younger or less experienced outperformed me, and my first response was genuine joy, not envy.'],
+  ['This past week, I prayed on a day when nothing required it and no one would have known if I had skipped it.','This past week, when I was exhausted or behind, prayer was not the first thing I cut.','This past week, when prayer felt dry or difficult, I stayed in it rather than ending it early.'],
+]
 
-  const next = () => {
-    if (!currentComplete) return
-    if (step === domains.length - 1) setFinished(true)
-    else setStep((value) => value + 1)
+const domains = legacyDomains.map((domain,index) => ({...domain,evidence:evidenceStatements[index]}))
+
+const scaleLabels = ['Strongly disagree','Mostly disagree','Mixed','Mostly agree','Strongly agree']
+
+type InsightResult = {
+  domains: {focus_pair:number; pattern:string; feedback:string; reflection_question:string}[]
+  overall_summary: string
+  strength: string
+  growth_edge: string
+  habits: {domain:string; pair_number:number; action:string; success_measure:string}[]
+}
+
+const Contact: React.FC = () => {
+  const [ratings,setRatings] = useState<number[][]>(() => domains.map(() => [0,0,0]))
+  const [evidenceRatings,setEvidenceRatings] = useState<number[][]>(() => domains.map(() => [0,0,0]))
+  const [showResults,setShowResults] = useState(false)
+  const [error,setError] = useState('')
+  const [copied,setCopied] = useState(false)
+  const [shareResults,setShareResults] = useState(false)
+  const [consent,setConsent] = useState(false)
+  const [loadingInsights,setLoadingInsights] = useState(false)
+  const [insights,setInsights] = useState<InsightResult | null>(null)
+  const [formState,handleFormSubmit] = useForm('mqpzdloz')
+  const resultsRef = useRef<HTMLDivElement>(null)
+  const averages = useMemo(() => ratings.map((values) => values.reduce((sum,value) => sum + value,0) / 3),[ratings])
+  const behaviorAverages = useMemo(() => evidenceRatings.map((values) => values.reduce((sum,value) => sum + value,0) / 3),[evidenceRatings])
+  const complete = ratings.every((values) => values.every(Boolean)) && evidenceRatings.every((values) => values.every(Boolean))
+  const scoreSummary = domains.map((domain,index) => `${domain.title}: self ${averages[index].toFixed(1)}, recent behavior ${behaviorAverages[index].toFixed(1)}`).join('; ')
+
+  const revealResults = async () => {
+    if (!complete) return setError('Please rate every statement in both groups before continuing.')
+    if (!consent) return setError('Please confirm that you understand your answers will be sent securely to Claude for this analysis.')
+    setError(''); setLoadingInsights(true)
+    try {
+      const response = await fetch('/api/discernment.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({domains:domains.map((domain,index) => ({title:domain.title,selfRatings:ratings[index],behaviorRatings:evidenceRatings[index]}))})})
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error || 'Insight service unavailable')
+      setInsights(result); setShowResults(true)
+      window.setTimeout(() => resultsRef.current?.scrollIntoView({behavior:'smooth',block:'start'}),0)
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'The insight service is temporarily unavailable. Please try again.')
+    } finally { setLoadingInsights(false) }
   }
 
-  const domain = domains[step]
+  const copyResults = async () => {
+    if (!insights) return
+    const text = ['THE DETACHMENT AND DISCERNMENT INVENTORY — RESULTS','',`Overall read: ${insights.overall_summary}`,`Strength: ${insights.strength}`,`Growth edge: ${insights.growth_edge}`,'',...domains.flatMap((domain,index) => [`Domain ${index+1}: ${domain.title}`,`Self: ${averages[index].toFixed(1)} | Recent behavior: ${behaviorAverages[index].toFixed(1)}`,insights.domains[index]?.feedback || '',`Consider: ${insights.domains[index]?.reflection_question || ''}`,'']),"THIS WEEK'S DECISIVE ACTIONS",...insights.habits.map((habit) => `[ ] (${habit.domain}) ${habit.action} Measure: ${habit.success_measure}`)].join('\n')
+    await navigator.clipboard.writeText(text); setCopied(true); window.setTimeout(() => setCopied(false),2500)
+  }
 
-  return (
-    <section id="contact" className="py-28 bg-slate-50">
-      <div className="max-w-5xl mx-auto px-6">
-        <p className="text-exodus text-sm font-bold uppercase tracking-[0.35em] mb-5">The Detachment and Discernment Inventory</p>
-        <h2 className="text-4xl md:text-6xl text-arsenal font-serif font-bold mb-6">Start with an honest mirror.</h2>
-        <div className="max-w-3xl text-lg text-slate-600 leading-relaxed space-y-4 mb-10">
-          <p>This is not a test you pass. It is a private self-reflection tool on detachment from worldly desire and a life centered on Christ.</p>
-          <p>Answer with your first honest instinct. A 1 represents the response most attached to the world; a 5 represents the response most surrendered to Christ. The real diagnostic is not the total—it is the gap between how you rate yourself and what your behavior shows.</p>
-        </div>
-
-        {!finished ? (
-          <div className="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 md:p-10">
-            <div className="flex items-center justify-between gap-4 mb-8">
-              <p className="text-brandBlue text-xs font-bold uppercase tracking-[0.25em]">Domain {step + 1} of {domains.length}</p>
-              <div className="w-40 h-2 rounded-full bg-slate-200" aria-label={`${step + 1} of ${domains.length} domains`}><div className="h-full rounded-full bg-exodus transition-all" style={{ width: `${((step + 1) / domains.length) * 100}%` }} /></div>
-            </div>
-            <h3 className="text-3xl md:text-4xl font-serif text-arsenal font-bold mb-2">{domain.title}</h3>
-            <p className="text-slate-500 mb-9">{domain.description}</p>
-            <div className="space-y-9">
-              {domain.prompts.map((prompt, promptIndex) => (
-                <fieldset key={prompt}>
-                  <legend className="font-medium text-slate-800 leading-relaxed mb-4">{promptIndex === 3 ? 'Behavioral: ' : `Scenario ${promptIndex + 1}: `}{prompt}</legend>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-xs text-slate-500 w-full sm:w-auto sm:mr-2">Attached</span>
-                    {[1, 2, 3, 4, 5].map((value) => (
-                      <label key={value} className={`cursor-pointer w-12 h-12 rounded-full border flex items-center justify-center font-bold transition-colors ${scores[step][promptIndex] === value ? 'bg-exodus border-exodus text-white' : 'border-slate-300 text-slate-600 hover:border-exodus'}`}>
-                        <input className="sr-only" type="radio" name={`domain-${step}-prompt-${promptIndex}`} checked={scores[step][promptIndex] === value} onChange={() => setScores((current) => current.map((row, rowIndex) => rowIndex === step ? row.map((score, index) => index === promptIndex ? value : score) : row))} />
-                        {value}
-                      </label>
-                    ))}
-                    <span className="text-xs text-slate-500">Surrendered</span>
-                  </div>
-                </fieldset>
-              ))}
-              <label className="block pt-7 border-t border-slate-200 font-medium text-slate-800">
-                <span className="block text-brandBlue text-xs font-bold uppercase tracking-[0.2em] mb-2">Self-awareness check</span>
-                {domain.check}
-                <span className="block text-sm text-slate-500 mt-3 mb-2">Where is the gap between your self-rating and your honest behavioral answer?</span>
-                <textarea value={gaps[step]} onChange={(event) => setGaps((current) => current.map((gap, index) => index === step ? event.target.value : gap))} rows={4} className="w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" />
-              </label>
-            </div>
-            <div className="mt-10 flex flex-wrap gap-4 justify-between">
-              <button type="button" disabled={step === 0} onClick={() => setStep((value) => value - 1)} className="px-6 py-3 rounded-full font-bold text-slate-600 disabled:opacity-30">Previous</button>
-              <button type="button" disabled={!currentComplete} onClick={next} className="bg-exodus text-white px-8 py-3 rounded-full font-bold disabled:opacity-40">{step === domains.length - 1 ? 'Read My Results' : 'Next Domain'}</button>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-8">
-            <div className="bg-arsenal text-white rounded-3xl p-6 md:p-10">
-              <p className="text-brandBlue text-xs font-bold uppercase tracking-[0.25em] mb-3">Reading your results</p>
-              <h3 className="text-3xl font-serif font-bold mb-5">Look for the gap, not a passing score.</h3>
-              <p className="text-slate-300 leading-relaxed mb-7">Which domain showed the largest gap between how you rated yourself and what your actual behavior revealed? Which did you answer defensively or rush through? Resistance to a question is often itself an answer.</p>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {domains.map((item, index) => <div key={item.title} className="rounded-xl bg-white/5 border border-white/10 p-4"><p className="text-sm text-slate-300">{item.title}</p><p className="text-2xl font-serif mt-1">{domainScores[index]} <span className="text-sm text-slate-400">/ 20</span></p></div>)}
-              </div>
-              <p className="text-slate-300 leading-relaxed mt-7">Bring what you find into prayer. Ask what one small, concrete act of detachment would look like this week in the domain with the largest gap. Start there—not everywhere at once.</p>
-              <p className="text-xs text-slate-400 mt-6">Rooted in the evangelical counsels of poverty, chastity, and obedience, and in the Ignatian practice of the examen.</p>
-            </div>
-
-            <form onSubmit={handleFormSubmit} className="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 md:p-10">
-              <h3 className="text-3xl font-serif text-arsenal font-bold mb-3">Request a conversation</h3>
-              <p className="text-slate-600 mb-8">Your written reflections stay in this browser and are never submitted. You control whether the six domain scores are shared.</p>
-              <input type="hidden" name="_subject" value="New qualified inquiry from Aware Man" />
-              <input type="hidden" name="inventoryShared" value={shareResults ? 'Yes—domain scores included' : 'No—inventory remained private'} />
-              <input type="hidden" name="domainScores" disabled={!shareResults} value={domains.map((item, index) => `${item.title}: ${domainScores[index]} of 20`).join('; ')} />
-              {formState.succeeded ? (
-                <div role="status" className="rounded-2xl bg-green-50 border border-green-200 p-6 text-green-800">
-                  <p className="text-xl font-serif font-bold mb-2">Thank you.</p>
-                  <p>Your request has been sent to BJ. He now has the context needed to consider a useful next step.</p>
-                </div>
-              ) : <>
-              <div className="grid md:grid-cols-2 gap-6">
-                <label className="text-sm font-bold text-slate-700">Name<input name="name" required autoComplete="name" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" /><ValidationError field="name" errors={formState.errors} /></label>
-                <label className="text-sm font-bold text-slate-700">Organization or apostolate<input name="organization" required className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" /></label>
-                <label className="text-sm font-bold text-slate-700">Email<input name="email" type="email" required autoComplete="email" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" /><ValidationError field="email" errors={formState.errors} /></label>
-                <label className="text-sm font-bold text-slate-700">Phone<input name="phone" type="tel" required autoComplete="tel" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" /></label>
-                <label className="text-sm font-bold text-slate-700">How can BJ help?<select name="interest" required defaultValue="" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal bg-white"><option value="" disabled>Select one</option><option>Speak at an event</option><option>1:1 leadership coaching</option><option>Develop leaders and teams</option><option>Rebuild or reinvigorate culture</option></select></label>
-                <label className="text-sm font-bold text-slate-700">Where is your largest gap?<select name="focusDomain" required defaultValue="" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal bg-white"><option value="" disabled>Select one</option>{domains.map((item) => <option key={item.title}>{item.title}</option>)}</select></label>
-              </div>
-              <label className="block mt-6 text-sm font-bold text-slate-700">What challenge are you trying to solve?<textarea name="challenge" required rows={4} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" /></label>
-              <label className="flex items-start gap-3 mt-6 text-sm text-slate-600"><input type="checkbox" checked={shareResults} onChange={(event) => setShareResults(event.target.checked)} className="mt-1" /><span>Include my six domain scores with this request. My written reflections will remain private.</span></label>
-              <ValidationError errors={formState.errors} />
-              <button disabled={formState.submitting} className="mt-8 bg-exodus hover:bg-arsenal disabled:opacity-60 text-white px-9 py-4 rounded-full font-bold transition-colors">{formState.submitting ? 'Sending…' : 'Request a Conversation'}</button>
-              </>}
-            </form>
-          </div>
-        )}
+  return <section id="inventory" className="scroll-mt-20 bg-[#f1ece1] py-24 text-[#262320]">
+    <div className="mx-auto max-w-4xl px-6">
+      <p className="mb-4 text-xs font-bold uppercase tracking-[0.3em] text-[#a6763b]">Private self-reflection</p>
+      <h2 className="font-serif text-4xl font-bold text-[#14243f] md:text-6xl">The Detachment and Discernment Inventory</h2>
+      <p className="mt-3 max-w-3xl font-serif text-lg italic text-[#6b655a]">A private self-reflection tool on detachment from worldly desire and a life centered on Christ.</p>
+      <div className="my-10 border-l-4 border-[#a6763b] bg-[#e8e1d2] p-6 text-sm leading-relaxed">
+        <p><strong className="text-[#14243f]">How this works.</strong> In each domain, rate both how you see yourself and what your recent behavior actually shows. The most useful signal is the gap between the two.</p>
+        <p className="mt-3 font-medium">To generate your private insights, your ratings are sent securely to Claude after you consent. They are not sent to BJ or Formspree unless you later choose to share the numerical summary.</p>
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#6b655a]">{scaleLabels.map((label,index) => <span key={label}>{index+1} = {label}</span>)}</div>
       </div>
-    </section>
-  )
+      <div className="space-y-14">{domains.map((domain,domainIndex) => <section key={domain.title} className="border-t border-[#cbc2ac] pt-8">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#a6763b]">Domain {domainIndex+1}</p><h3 className="mt-1 font-serif text-2xl font-bold text-[#14243f]">{domain.title}</h3><p className="mt-1 text-sm italic text-[#6b655a]">{domain.sub}</p>
+        <div className="mt-7 space-y-9">{(['self','behavior'] as const).map((group) => <div key={group}><p className={`mb-5 text-xs font-bold uppercase tracking-[0.18em] ${group === 'self' ? 'text-[#a6763b]' : 'text-[#1f3864]'}`}>{group === 'self' ? 'How I see myself' : 'What my recent behavior actually shows'}</p><div className="space-y-7">{(group === 'self' ? domain.statements : domain.evidence).map((statement,statementIndex) => {const values=group === 'self' ? ratings : evidenceRatings; const setter=group === 'self' ? setRatings : setEvidenceRatings; return <fieldset key={statement}><legend className="mb-3 text-sm leading-relaxed md:text-base">{statement}</legend><div className="grid grid-cols-5 gap-2">{[1,2,3,4,5].map((value) => <label key={value} title={scaleLabels[value-1]} className={`cursor-pointer rounded-md border px-2 py-3 text-center text-sm transition-colors ${values[domainIndex][statementIndex] === value ? 'border-[#1f3864] bg-[#1f3864] font-bold text-white' : 'border-[#cbc2ac] bg-white text-[#6b655a] hover:border-[#c99a5b]'}`}><input type="radio" className="sr-only" name={`domain-${domainIndex}-${group}-${statementIndex}`} checked={values[domainIndex][statementIndex] === value} onChange={() => setter((current) => current.map((row,rowIndex) => rowIndex === domainIndex ? row.map((rating,index) => index === statementIndex ? value : rating) : row))} />{value}<span className="sr-only"> — {scaleLabels[value-1]}</span></label>)}</div></fieldset>})}</div></div>)}
+        </div></section>)}</div>
+      <div className="my-12 text-center"><label className="mx-auto mb-5 flex max-w-2xl items-start justify-center gap-3 text-left text-sm text-[#6b655a]"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1" /><span>I understand that my self-perception and recent-behavior ratings will be sent securely to Anthropic&rsquo;s Claude API to generate these insights.</span></label><button type="button" disabled={loadingInsights} onClick={revealResults} className="rounded-md bg-[#1f3864] px-9 py-4 font-bold text-white transition-colors hover:bg-[#14243f] disabled:opacity-60">{loadingInsights ? 'Reading Your Answers…' : 'Generate My Insights'}</button>{error && <p role="alert" className="mt-4 text-sm font-medium text-red-800">{error}</p>}</div>
+      {showResults && insights && <div ref={resultsRef} className="scroll-mt-24 border-t-2 border-[#1f3864] pt-10">
+        <h3 className="font-serif text-4xl font-bold text-[#14243f]">Your Results</h3>
+        <div className="my-7 rounded-md bg-[#e8e1d2] p-6 leading-relaxed"><strong>Overall read:</strong> {insights.overall_summary}<div className="mt-4 grid gap-3 md:grid-cols-2"><p><strong>Grounded strength:</strong> {insights.strength}</p><p><strong>Primary growth edge:</strong> {insights.growth_edge}</p></div></div>
+        <div className="space-y-6">{domains.map((domain,index) => {const selfPercentage=((averages[index]-1)/4)*100; const evidence=insights.domains[index]; const evidencePercentage=((behaviorAverages[index]-1)/4)*100; return <div key={domain.title} className="border-b border-[#cbc2ac] pb-6"><div className="flex flex-wrap items-end justify-between gap-4"><h4 className="font-serif text-lg font-bold text-[#14243f]">Domain {index+1}: {domain.title}</h4><span className="text-sm font-bold text-[#1f3864]">Self {averages[index].toFixed(1)} · Behavior {behaviorAverages[index].toFixed(1)}</span></div><p className="mt-1 text-xs font-bold uppercase tracking-wider text-[#a6763b]">{evidence?.pattern} · Pair {evidence?.focus_pair}</p><div className="relative mt-5 h-2 rounded-full bg-[#cbc2ac]"><span className="absolute -top-2 h-6 w-6 -translate-x-1/2 rounded-full bg-[#a6763b] text-center text-xs font-bold leading-6 text-white" style={{left:`${selfPercentage}%`}} title="Self-rating">S</span><span className="absolute -top-2 h-6 w-6 -translate-x-1/2 rounded-full bg-[#1f3864] text-center text-xs font-bold leading-6 text-white" style={{left:`${evidencePercentage}%`}} title="Recent-behavior rating">B</span></div><p className="mt-5 text-sm leading-relaxed text-[#262320]">{evidence?.feedback}</p><p className="mt-3 text-sm italic text-[#6b655a]"><strong>Consider:</strong> {evidence?.reflection_question}</p></div>})}</div>
+        <div className="my-9 rounded-md bg-[#1f3864] p-7 text-white"><h4 className="font-serif text-xl font-bold">This Week&rsquo;s Decisive Actions</h4><p className="mt-1 text-sm italic text-slate-300">Each action targets one specific discrepancy in your answers. Pick one to begin today.</p><div className="mt-5 space-y-4">{insights.habits.map((habit) => <label key={`${habit.domain}-${habit.action}`} className="flex items-start gap-3 border-t border-white/15 pt-4"><input type="checkbox" className="mt-1 h-5 w-5 accent-[#c99a5b]" /><span><span className="block text-xs font-bold uppercase tracking-wider text-[#c99a5b]">{habit.domain} · Pair {habit.pair_number}</span>{habit.action}<span className="mt-1 block text-xs text-slate-300">Success looks like: {habit.success_measure}</span></span></label>)}</div></div>
+        <div className="text-center"><button type="button" onClick={copyResults} className="rounded-md border border-[#1f3864] px-6 py-3 text-sm font-bold text-[#1f3864] hover:bg-[#e8e1d2]">Copy results as plain text</button>{copied && <p role="status" className="mt-2 text-sm text-[#1f3864]">Copied.</p>}</div>
+        <div id="contact" className="scroll-mt-24 pt-16"><form onSubmit={handleFormSubmit} className="rounded-2xl bg-white p-6 shadow-xl md:p-10">
+          <h3 className="font-serif text-3xl font-bold text-[#14243f]">Request a conversation</h3><p className="mb-8 mt-2 text-[#6b655a]">You control whether your numerical self-perception and recent-behavior averages are included with this Formspree request.</p>
+          <input type="hidden" name="_subject" value="New qualified inquiry from Aware Man" /><input type="hidden" name="inventoryShared" value={shareResults ? 'Yes—domain averages and Claude summary included' : 'No—inventory remained private'} /><input type="hidden" name="domainScores" disabled={!shareResults} value={scoreSummary} /><input type="hidden" name="insightSummary" disabled={!shareResults} value={insights.overall_summary} />
+          {formState.succeeded ? <div role="status" className="rounded-xl border border-green-200 bg-green-50 p-6 text-green-800"><p className="font-serif text-xl font-bold">Thank you.</p><p className="mt-1">Your request has been sent to BJ.</p></div> : <><div className="grid gap-6 md:grid-cols-2">
+            <label className="text-sm font-bold text-slate-700">Name<input name="name" required autoComplete="name" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" /><ValidationError field="name" errors={formState.errors} /></label><label className="text-sm font-bold text-slate-700">Organization or apostolate<input name="organization" required className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" /></label><label className="text-sm font-bold text-slate-700">Email<input name="email" type="email" required autoComplete="email" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" /><ValidationError field="email" errors={formState.errors} /></label><label className="text-sm font-bold text-slate-700">Phone<input name="phone" type="tel" required autoComplete="tel" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" /></label>
+            <label className="text-sm font-bold text-slate-700">How can BJ help?<select name="interest" required defaultValue="" className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-normal"><option value="" disabled>Select one</option><option>Speak at an event</option><option>1:1 leadership coaching</option><option>Develop leaders and teams</option><option>Rebuild or reinvigorate culture</option></select></label><label className="text-sm font-bold text-slate-700">Where is your largest gap?<select name="focusDomain" required defaultValue="" className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-normal"><option value="" disabled>Select one</option>{domains.map((domain) => <option key={domain.title}>{domain.title}</option>)}</select></label>
+          </div><label className="mt-6 block text-sm font-bold text-slate-700">What challenge are you trying to solve?<textarea name="challenge" required rows={4} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal" /></label><label className="mt-6 flex items-start gap-3 text-sm text-slate-600"><input type="checkbox" checked={shareResults} onChange={(event) => setShareResults(event.target.checked)} className="mt-1" /><span>Include my self-perception and recent-behavior domain averages.</span></label><ValidationError errors={formState.errors} /><button disabled={formState.submitting} className="mt-8 rounded-full bg-exodus px-9 py-4 font-bold text-white transition-colors hover:bg-arsenal disabled:opacity-60">{formState.submitting ? 'Sending…' : 'Request a Conversation'}</button></>}
+        </form></div>
+      </div>}
+    </div>
+  </section>
 }
 
 export default Contact
